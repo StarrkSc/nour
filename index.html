@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nour</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0f2a" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nour">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, devotional, warm and firm
+   IDEA a dawn over the Atlas: every good deed of the day raises the sun
+   PICTURE sunrise scene, an eight-pointed star rising behind mountain ridges as the day fills
+   COLOUR white or deep night ground, Majorelle blue, saffron accent, dawn rose
+   TYPE Cormorant Garamond for scripture and titles, Manrope for the working parts
+   LAYOUT one column up to 720px, tabs fixed at the bottom; phone first */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f2a);--ink:light-dark(#151a3d,#eef0ff);--mut:light-dark(#555c86,#a9afd8);--line:light-dark(#e2e5f4,#242b60);--card:light-dark(#f3f5ff,#131a46);--maj:light-dark(#2f45c8,#8a9aff);--saf:light-dark(#b86f00,#ffc24a);--safb:light-dark(#ffc24a,#ffc24a);--rose:light-dark(#d4583f,#ff9e88);--on:light-dark(#ffffff,#0b0f2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) calc(110px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,7vw,40px)}
+h3{font-size:24px;margin:28px 0 10px}
+.lead{color:var(--mut);margin:8px 0 18px;max-width:60ch}
+.v{font-family:"Cormorant Garamond",Georgia,serif;font-size:20px;line-height:1.4;font-weight:500}
+.ref{font-size:13px;color:var(--maj);font-weight:700;white-space:nowrap}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 0 10px}
+.brand{font-family:"Cormorant Garamond",serif;font-size:30px;font-weight:700;display:flex;align-items:center;gap:8px}
+.brand svg{width:26px;height:26px}
+.sync{font-size:13px;color:var(--mut);text-align:right}
+.view{display:none}.view.on{display:block}
+</style>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><polygon fill="var(--safb)" points="20,2 24.6,8.9 32.7,7.3 31.1,15.4 38,20 31.1,24.6 32.7,32.7 24.6,31.1 20,38 15.4,31.1 7.3,32.7 8.9,24.6 2,20 8.9,15.4 7.3,7.3 15.4,8.9"/><circle cx="20" cy="20" r="6.5" fill="var(--maj)"/></svg>Nour</div>
+  <div class="sync" id="sync">Sauvegardé sur cet appareil</div>
+</header>
+
+<!-- ============ AUJOURD'HUI ============ -->
+<style>
+.hero{position:relative;height:clamp(250px,44vh,340px);border-radius:22px;overflow:hidden;background:#0d1145;isolation:isolate}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .tl{position:absolute;left:18px;top:16px;right:34%;color:#fff}
+.hero .day{font-family:"Cormorant Garamond",serif;font-size:28px;font-weight:700;line-height:1.05}
+.hero .virt{font-size:14px;opacity:.9;margin-top:4px}
+.hero .bl{position:absolute;left:18px;bottom:14px;color:#fff}
+.hero .pct{font-family:"Cormorant Garamond",serif;font-size:clamp(56px,16vw,76px);font-weight:700;line-height:.9}
+.hero .cnt{font-size:14px;opacity:.9}
+.dnav{display:flex;gap:8px;justify-content:space-between;align-items:center;margin:12px 0 4px}
+.dnav button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.dnav button:disabled{opacity:.35;cursor:default}
+.card{background:var(--card);border-radius:18px;padding:18px}
+.votd{margin:16px 0;border-left:4px solid var(--safb)}
+.votd .k{font-size:13px;font-weight:700;color:var(--saf);margin-bottom:6px}
+.grp{margin:22px 0 8px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:baseline}
+.grp small{color:var(--mut);font-weight:500}
+.pray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pray button{min-height:64px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;font-size:14px;display:grid;place-items:center;gap:2px;padding:6px 2px}
+.pray button i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:block}
+.pray button[aria-pressed=true]{background:var(--maj);border-color:var(--maj);color:var(--on)}
+.pray button[aria-pressed=true] i{background:var(--safb);border-color:var(--safb)}
+.chk{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer;min-height:56px}
+.chk .bx{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--mut);display:grid;place-items:center;margin-top:1px;transition:background .2s,border-color .2s}
+.chk .bx svg{width:16px;height:16px;opacity:0}
+.chk[aria-pressed=true] .bx{background:var(--maj);border-color:var(--maj)}
+.chk[aria-pressed=true] .bx svg{opacity:1}
+.chk b{display:block;font-weight:600}
+.chk span.h{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.chk[aria-pressed=true] b{color:var(--maj)}
+.sos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:22px 0}
+.sos button{min-height:64px;border-radius:16px;border:0;cursor:pointer;font-weight:700;padding:10px 14px;text-align:left;line-height:1.25}
+.sos small{display:block;font-weight:500;font-size:13px;opacity:.85}
+.b-shield{background:var(--safb);color:#1a1300}
+.b-back{background:var(--maj);color:var(--on)}
+.jr label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+.jr textarea{width:100%;min-height:72px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,sans-serif;padding:10px 12px;resize:vertical}
+.oath{margin:22px 0;background:var(--maj);color:var(--on);border-radius:20px;padding:22px}
+.oath p{font-family:"Cormorant Garamond",serif;font-size:22px;line-height:1.35;margin:0 0 10px;font-weight:600}
+.oath p:last-child{margin:0;font-size:18px;font-style:italic}
+details.read{margin:22px 0;border:1.5px solid var(--line);border-radius:18px;padding:4px 18px}
+details.read summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:44px}
+details.read h4{font-family:"Cormorant Garamond",serif;font-size:21px;margin:18px 0 6px;color:var(--maj)}
+.tr{font-style:italic;color:var(--maj);font-weight:600;font-size:15px}
+.vl{margin:8px 0}
+</style>
+<section class="view" id="aujourdhui" aria-label="Aujourd'hui">
+  <div class="hero" id="hero">
+    <svg id="sky" aria-hidden="true"></svg>
+    <div class="tl"><div class="day" id="hDay">Aujourd'hui</div><div class="virt" id="hVirt"></div></div>
+    <div class="bl"><div class="pct" id="hPct">0 %</div><div class="cnt" id="hCnt"></div></div>
+  </div>
+  <div class="dnav">
+    <button id="prevD" aria-label="Jour précédent">‹ Veille</button>
+    <button id="todayD">Aujourd'hui</button>
+    <button id="nextD" aria-label="Jour suivant">Lendemain ›</button>
+  </div>
+
+  <div class="card votd"><div class="k">Le verset du jour</div><div class="v" id="votdT"></div><div class="ref" id="votdR"></div></div>
+
+  <div class="grp">Les cinq prières <small id="prayN"></small></div>
+  <div class="pray" id="pray"></div>
+  <div id="goals"></div>
+
+  <div class="sos">
+    <button class="b-shield" data-open="shield">Bouclier<small>Quand la tempête arrive</small></button>
+    <button class="b-back" data-open="back">Je reviens<small>Si tu es tombé</small></button>
+  </div>
+
+  <div class="grp">Muhâsaba du soir <small>ton journal</small></div>
+  <div class="card jr">
+    <label for="j1">Ce que j'ai fait de bien aujourd'hui</label><textarea id="j1" data-k="b"></textarea>
+    <label for="j2">Où j'ai failli</label><textarea id="j2" data-k="f"></textarea>
+    <label for="j3">Demain, je…</label><textarea id="j3" data-k="d"></textarea>
+  </div>
+
+  <div class="oath">
+    <p>Mon cœur n'est pas à vendre. Ni au regard qui traîne, ni à l'ego qui se gonfle, ni à la honte qui veut me cacher de Toi. Je tombe, je me relève. Je me relève, je marche. Je marche vers Toi.</p>
+    <p>Hasbiyallâh. Allah me suffit. Il n'y a de dieu que Lui. En Lui je place ma confiance.</p>
+  </div>
+
+  <details class="read">
+    <summary>Ta lecture quotidienne, après Fajr et avant de dormir</summary>
+    <h4>Ton ancre</h4>
+    <p class="v vl">« Tout fils d'Adam commet des fautes, et les meilleurs de ceux qui fautent sont ceux qui se repentent. » <span class="ref">Tirmidhi</span></p>
+    <h4>Le cri du retour</h4>
+    <p class="tr">Rabbanâ ẓalamnâ anfusanâ wa in lam taghfir lanâ wa tarḥamnâ lanakûnanna mina-l-khâsirîn.</p>
+    <p class="v vl">« Notre Seigneur, nous nous sommes fait du tort à nous-mêmes. Si Tu ne nous pardonnes pas et ne nous fais pas miséricorde, nous serons parmi les perdants. » <span class="ref">7:23</span></p>
+    <p class="tr">Lâ ilâha illâ anta subḥânaka innî kuntu mina-ẓ-ẓâlimîn.</p>
+    <p class="v vl">« Il n'y a de dieu que Toi. Gloire à Toi ! J'ai été parmi les injustes. » <span class="ref">21:87</span></p>
+    <h4>Le Coran : qui je suis</h4>
+    <div id="dailyQ"></div>
+    <h4>Le cœur brisé qui se relève</h4>
+    <div id="dailyP"></div>
+    <h4>La route des prophètes</h4>
+    <div id="dailyB"></div>
+  </details>
+</section>
+
+<!-- ============ SEMAINE ============ -->
+<style>
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;margin:18px 0 6px}
+.wk .col{display:grid;gap:6px;justify-items:center;cursor:pointer;background:none;border:0;padding:0}
+.wk .bar{width:100%;height:120px;border-radius:12px;background:var(--card);position:relative;overflow:hidden}
+.wk .bar i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(var(--safb),var(--maj));border-radius:12px}
+.wk .col b{font-size:13px}
+.wk .col span{font-size:13px;color:var(--mut)}
+.wk .col.now b{color:var(--maj)}
+.wsum{color:var(--mut);font-size:14px}
+.rt{list-style:none;padding:0;margin:0}
+.rt li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.rt .when{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:700;color:var(--maj);line-height:1.1}
+.days{display:grid;gap:12px}
+.dc{border-radius:18px;padding:16px 18px;background:var(--card);border-top:5px solid var(--line)}
+.dc.now{border-top-color:var(--safb)}
+.dc .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dc .hd b{font-family:"Cormorant Garamond",serif;font-size:24px}
+.dc .hd span{font-weight:700;color:var(--saf);font-size:14px}
+.dc ul{margin:8px 0;padding-left:20px}
+.dc .v{font-size:18px}
+</style>
+<section class="view" id="semaine" aria-label="Semaine">
+  <h2 style="margin-top:8px">Ta semaine</h2>
+  <p class="lead">Chaque barre monte avec tes objectifs du jour. Touche un jour pour l'ouvrir.</p>
+  <div class="wk" id="wk"></div>
+  <div class="wsum" id="wsum"></div>
+
+  <h3>Le rythme de chaque jour</h3>
+  <ul class="rt">
+    <li><div class="when">Fajr</div><div>Adhkâr du matin, lecture du jour, intention de la journée : tout pour Lui.</div></li>
+    <li><div class="when">Matinée</div><div>Étudier comme une ʿibâda, avec excellence. Sourire, saluer, demander des nouvelles.</div></li>
+    <li><div class="when">Dhuhr</div><div>Une pause avec Lui. Un acte de bonté avant ʿAsr.</div></li>
+    <li><div class="when">ʿAsr</div><div>Adhkâr du soir jusqu'à Maghrib. Si c'est vendredi : duʿâʾ dans la dernière heure.</div></li>
+    <li><div class="when">Maghrib</div><div>Rupture du jeûne si tu jeûnes. Un appel ou un message à un proche.</div></li>
+    <li><div class="when">ʿIshâʾ</div><div>Muhâsaba : trois lignes dans ton journal. Sans te flatter, sans te détruire.</div></li>
+    <li><div class="when">Coucher</div><div>Téléphone hors de la chambre, duʿâʾ du sommeil, Âyat al-Kursî.</div></li>
+    <li><div class="when">Dernier tiers</div><div>Facultatif : deux rakʿas et ta duʿâʾ la plus sincère. Puis tu dors.</div></li>
+  </ul>
+
+  <h3>La routine de la semaine</h3>
+  <div class="days" id="days"></div>
+
+  <h3>Ta sauvegarde</h3>
+  <div class="card bk">
+    <p style="margin:0 0 10px">Tes coches et ton journal restent sur ce téléphone. Copie ta sauvegarde de temps en temps et garde-la dans tes notes.</p>
+    <button id="bkCopy">Copier ma sauvegarde</button>
+    <label for="bkIn">Restaurer : colle une sauvegarde ici</label>
+    <textarea id="bkIn"></textarea>
+    <button id="bkLoad">Restaurer</button>
+    <div class="bkm" id="bkMsg" role="status"></div>
+  </div>
+</section>
+<style>
+.bk button{min-height:46px;padding:0 18px;border-radius:999px;border:0;background:var(--maj);color:var(--on);font-weight:700;cursor:pointer}
+.bk label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+.bk textarea{width:100%;min-height:64px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:13px/1.4 ui-monospace,monospace;padding:8px 10px;margin-bottom:8px}
+.bkm{font-size:14px;color:var(--mut);margin-top:8px}
+</style>
+
+<!-- ============ CORAN ============ -->
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;margin:0 -2px;scrollbar-width:none}
+.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;font-size:14px;cursor:pointer}
+.chips button:hover{border-color:var(--maj)}
+.vs{padding:14px 0;border-bottom:1px solid var(--line)}
+.vs .ref{display:block;margin-top:4px}
+.sec{scroll-margin-top:12px}
+.sec>h3{display:flex;align-items:center;gap:10px}
+.sec>h3::before{content:"";width:12px;height:12px;background:var(--safb);transform:rotate(45deg);flex:none}
+.note{font-size:13px;color:var(--mut);margin:26px 0 0;line-height:1.5}
+.hd2{margin-top:36px}
+</style>
+<section class="view" id="coran" aria-label="Coran">
+  <h2 style="margin-top:8px">Le Coran, d'abord</h2>
+  <p class="lead">Les versets de ton chemin, rangés par ce que tu traverses. Puis les paroles du Prophète ﷺ.</p>
+  <div class="chips" id="qChips"></div>
+  <div id="qList"></div>
+  <div class="sec hd2" id="q-hadith"><h3>Paroles du Prophète ﷺ</h3><div id="hList"></div></div>
+  <p class="note">Les versets du Coran sont une traduction du sens faite pour toi, fidèle mais pas officielle. Pour l'étude, compare avec une traduction reconnue.</p>
+</section>
+
+<!-- ============ PSAUMES ============ -->
+<style>
+.ps{padding:16px 0;border-bottom:1px solid var(--line)}
+.ps .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:6px;flex-wrap:wrap}
+.ps .t b{font-family:"Cormorant Garamond",serif;font-size:22px}
+.ps .t span{font-size:13px;color:var(--mut)}
+.ps p{margin:6px 0}
+.ps sup{font-family:Manrope,sans-serif;font-size:11px;font-weight:700;color:var(--maj);margin-right:4px}
+.who{font-size:13px;font-weight:700;color:var(--saf)}
+</style>
+<section class="view" id="psaumes" aria-label="Psaumes">
+  <h2 style="margin-top:8px">Le Zabûr de Dâwûd</h2>
+  <p class="lead">« Et Nous avons donné le Zabûr à Dâwûd » (4:163). Ses psaumes de retour, de force et de louange, avec le nom d'Allah. Puis les paroles des prophètes et de ʿÎsâ.</p>
+  <div class="chips" id="pChips"></div>
+  <div id="pList"></div>
+  <div class="sec hd2" id="p-proph"><h3>Les prophètes et ʿÎsâ</h3><div id="bList"></div></div>
+  <p class="note">Texte de la Louis Segond 1910 (domaine public), numérotation Segond. « Allah » remplace « Dieu » et « l'Éternel », « mon Seigneur » remplace « mon Dieu ». Les versets qui ne conviennent pas à la foi musulmane (filiation divine, péché originel) sont retirés. C'est une sélection : seuls les passages reproduits mot pour mot avec certitude sont ici.</p>
+</section>
+
+<!-- ============ CITADELLE ============ -->
+<style>
+.srch{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px Manrope,sans-serif;padding:0 14px;margin:4px 0 10px}
+.du{padding:16px 0;border-bottom:1px solid var(--line)}
+.du .tr{font-size:16px;margin:0 0 6px}
+.du .fr{font-family:"Cormorant Garamond",serif;font-size:19px;line-height:1.4;margin:0}
+.du .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:13px}
+.du .meta b{color:var(--maj)}
+.du .meta em{color:var(--saf);font-style:normal;font-weight:700}
+.du .n{font-size:13px;color:var(--mut);margin-top:4px}
+.empty{color:var(--mut);padding:20px 0}
+</style>
+<section class="view" id="citadelle" aria-label="Citadelle">
+  <h2 style="margin-top:8px">La citadelle des duʿâʾ</h2>
+  <p class="lead">Une invocation pour chaque moment de ta journée, de ton réveil à ta nuit.</p>
+  <input class="srch" id="dSearch" type="search" placeholder="Chercher : tristesse, examen, colère…" aria-label="Chercher une invocation">
+  <div class="chips" id="dChips"></div>
+  <div id="dList"></div>
+  <p class="note">Translittération et traduction du sens ; les sources indiquées sont les recueils de hadiths. Le Coran est cité avec son numéro de sourate et de verset.</p>
+</section>
+
+</div>
+
+<!-- ============ SHEETS ============ -->
+<style>
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left,0px)) calc(32px + env(safe-area-inset-bottom,0px))}
+.sheet.on{display:block}
+.sheet .in{max-width:640px;margin:0 auto}
+.sheet .x{float:right;min-height:44px;min-width:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:22px;cursor:pointer}
+.sheet h2{margin:8px 0 6px}
+.steps{list-style:none;padding:0;margin:18px 0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--maj);color:var(--on);display:grid;place-items:center;font-weight:700}
+.steps b{display:block}
+.timer{text-align:center;margin:20px 0;padding:22px;border-radius:20px;background:var(--card)}
+.timer .tm{font-family:"Cormorant Garamond",serif;font-size:72px;font-weight:700;line-height:1;color:var(--maj)}
+.timer button{margin-top:12px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--safb);color:#1a1300;font-weight:700;cursor:pointer}
+.timer .msg{margin-top:10px;color:var(--mut)}
+</style>
+<div class="sheet" id="sheet-shield" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="in">
+    <button class="x" data-close aria-label="Fermer">×</button>
+    <h2 id="shT">Bouclier</h2>
+    <p class="lead">La vague monte, culmine, puis redescend. Ne négocie pas avec la pensée : bouge.</p>
+    <ol class="steps">
+      <li><div><b>Lève-toi, maintenant.</b>Change de pièce, allume la lumière.</div></li>
+      <li><div><b>Cherche refuge.</b><span class="tr">Aʿûdhu billâhi mina-sh-shayṭâni-r-rajîm.</span> Je cherche refuge auprès d'Allah contre le Diable banni.</div></li>
+      <li><div><b>Fais tes ablutions.</b>L'eau froide sur le visage éteint le feu.</div></li>
+      <li><div><b>Dis la duʿâʾ de Yûsuf.</b><span class="tr">Wa illâ taṣrif ʿannî kaydahunna aṣbu ilayhinna wa akun mina-l-jâhilîn.</span> « Si Tu n'écartes pas de moi leur ruse, je pencherai vers elles et je serai du nombre des ignorants. » (12:33) Il ne comptait pas sur sa force. Il comptait sur Lui.</div></li>
+      <li><div><b>Ne reste pas seul avec l'écran.</b>Sors marcher, va à la mosquée, appelle quelqu'un.</div></li>
+      <li><div><b>Tiens quinze minutes.</b>Lance le minuteur et remplis-le de dhikr.</div></li>
+    </ol>
+    <div class="timer"><div class="tm" id="tm">15:00</div><button id="tmBtn">Lancer les 15 minutes</button><div class="msg" id="tmMsg">Subḥân Allâh · Al-ḥamdu lillâh · Allâhu akbar</div></div>
+    <p class="v">« Ceux qui craignent Allah, lorsqu'une suggestion du Diable les effleure, se souviennent, et les voilà clairvoyants. » <span class="ref">7:201</span></p>
+  </div>
+</div>
+<div class="sheet" id="sheet-back" role="dialog" aria-modal="true" aria-labelledby="bkT">
+  <div class="in">
+    <button class="x" data-close aria-label="Fermer">×</button>
+    <h2 id="bkT">Je reviens</h2>
+    <p class="lead">Tu es tombé. Ne te cache pas de Lui : la honte qui t'éloigne de ton Seigneur, c'est elle le vrai piège.</p>
+    <ol class="steps">
+      <li><div><b>Reviens tout de suite.</b>Pas demain, pas quand tu te sentiras digne. Maintenant.</div></li>
+      <li><div><b>Ablutions et deux rakʿas de repentir.</b></div></li>
+      <li><div><b>La duʿâʾ d'Adam.</b><span class="tr">Rabbanâ ẓalamnâ anfusanâ wa in lam taghfir lanâ wa tarḥamnâ lanakûnanna mina-l-khâsirîn.</span> (7:23) Puis Sayyid al-istighfâr, dans la Citadelle.</div></li>
+      <li><div><b>Parle-Lui avec tes mots.</b>Sans discours. Comme un apprenti devant son Maître.</div></li>
+      <li><div><b>Une bonne action, tout de suite.</b>« Fais suivre la mauvaise action d'une bonne, elle l'effacera. » (Tirmidhi)</div></li>
+      <li><div><b>Reprends ta journée.</b>Pas de spirale. Un jour raté n'efface pas les jours gagnés.</div></li>
+    </ol>
+    <div class="card"><p class="v" style="margin:0">Un serviteur pèche, demande pardon, pèche encore, demande pardon encore. Et Allah dit : « Mon serviteur sait qu'il a un Seigneur qui pardonne… J'ai pardonné à Mon serviteur. » <span class="ref">Bukhari, Muslim</span></p></div>
+    <p class="v">« Sept fois le juste tombe, et il se relève. » <span class="ref">Proverbes 24:16</span></p>
+    <p class="v">« Ô Mes serviteurs qui avez commis des excès à votre propre détriment, ne désespérez pas de la miséricorde d'Allah. » <span class="ref">39:53</span></p>
+  </div>
+</div>
+
+<!-- ============ TABS ============ -->
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs nav{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs a{display:grid;justify-items:center;gap:2px;padding:6px 2px;min-height:52px;color:var(--mut);text-decoration:none;font-size:12px;font-weight:600;border-radius:12px}
+.tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{color:var(--maj)}
+.tabs a[aria-current=page] svg{stroke-width:2.4}
+</style>
+<div class="tabs"><nav aria-label="Sections">
+  <a href="#aujourdhui" data-tab="aujourdhui"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="4"/><path d="M12 4v3M4.9 8.9l2 2M19.1 8.9l-2 2M2 18h20"/></svg>Aujourd'hui</a>
+  <a href="#semaine" data-tab="semaine"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Semaine</a>
+  <a href="#coran" data-tab="coran"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/></svg>Coran</a>
+  <a href="#psaumes" data-tab="psaumes"><svg viewBox="0 0 24 24"><path d="M7 3h11v15a3 3 0 0 1-3 3H6a3 3 0 0 1 0-6h1zM7 15V3M10 8h5M10 11h5"/></svg>Psaumes</a>
+  <a href="#citadelle" data-tab="citadelle"><svg viewBox="0 0 24 24"><path d="M4 21V8h3V5h3v3h4V5h3v3h3v13zM10 21v-5a2 2 0 0 1 4 0v5"/></svg>Citadelle</a>
+</nav></div>
+
+<script>
+{
+/* ---------------- CONTENT ---------------- */
+const QURAN=[
+["Le retour",[
+["39:53","Dis : Ô Mes serviteurs qui avez commis des excès à votre propre détriment, ne désespérez pas de la miséricorde d'Allah. Allah pardonne tous les péchés. C'est Lui le Pardonneur, le Très Miséricordieux."],
+["3:135","Ceux qui, lorsqu'ils ont commis une turpitude ou se sont fait du tort à eux-mêmes, se souviennent d'Allah et demandent pardon pour leurs péchés (et qui pardonne les péchés sinon Allah ?), et qui ne persistent pas sciemment dans ce qu'ils ont fait."],
+["4:110","Quiconque fait un mal ou se fait du tort à lui-même, puis implore le pardon d'Allah, trouvera Allah Pardonneur et Très Miséricordieux."],
+["2:222","Allah aime ceux qui reviennent sans cesse vers Lui, et Il aime ceux qui se purifient."],
+["25:70","Sauf celui qui se repent, croit et accomplit de bonnes œuvres : à ceux-là, Allah changera leurs mauvaises actions en bonnes. Allah est Pardonneur et Très Miséricordieux."],
+["66:8","Ô vous qui croyez ! Revenez à Allah d'un repentir sincère."],
+["11:114","Accomplis la prière aux deux extrémités du jour et à certaines heures de la nuit. Les bonnes actions effacent les mauvaises. C'est un rappel pour ceux qui se souviennent."],
+["7:23","Notre Seigneur, nous nous sommes fait du tort à nous-mêmes. Si Tu ne nous pardonnes pas et ne nous fais pas miséricorde, nous serons parmi les perdants."],
+["21:87","Il n'y a de dieu que Toi. Gloire à Toi ! J'ai été parmi les injustes."]]],
+["Il est proche",[
+["2:186","Quand Mes serviteurs t'interrogent sur Moi, Je suis tout proche : Je réponds à l'appel de celui qui M'invoque quand il M'invoque. Qu'ils répondent à Mon appel et qu'ils croient en Moi, afin qu'ils soient bien guidés."],
+["50:16","Nous avons créé l'homme et Nous savons ce que son âme lui murmure, et Nous sommes plus près de lui que sa veine jugulaire."],
+["40:60","Votre Seigneur a dit : Invoquez-Moi, Je vous répondrai."],
+["93:3-5","Ton Seigneur ne t'a ni abandonné, ni détesté. La vie dernière est meilleure pour toi que la première. Ton Seigneur t'accordera Ses dons, et tu seras satisfait."],
+["13:28","Ceux qui ont cru et dont les cœurs s'apaisent au rappel d'Allah. N'est-ce point par le rappel d'Allah que les cœurs s'apaisent ?"],
+["65:2-3","Quiconque craint Allah, Il lui ménage une issue et lui accorde Ses dons par des voies sur lesquelles il ne comptait pas. Et quiconque place sa confiance en Allah, Il lui suffit."]]],
+["La pureté",[
+["24:30","Dis aux croyants de baisser leurs regards et de préserver leur chasteté. C'est plus pur pour eux. Allah est parfaitement informé de ce qu'ils font."],
+["17:32","N'approchez point de la fornication. C'est une turpitude, et quel mauvais chemin !"],
+["7:201","Ceux qui craignent Allah, lorsqu'une suggestion du Diable les effleure, se souviennent, et les voilà clairvoyants."],
+["29:45","Accomplis la prière : la prière préserve de la turpitude et du blâmable. Et le rappel d'Allah est plus grand encore."],
+["79:40-41","Quant à celui qui aura redouté de comparaître devant son Seigneur et aura préservé son âme de la passion, le Paradis sera son refuge."],
+["12:33","Il dit : Ô mon Seigneur, la prison m'est préférable à ce à quoi elles m'invitent. Et si Tu n'écartes pas de moi leur ruse, je pencherai vers elles et je serai du nombre des ignorants."],
+["91:9-10","A réussi celui qui purifie son âme, et a perdu celui qui la corrompt."]]],
+["La force",[
+["13:11","Allah ne change pas l'état d'un peuple tant que celui-ci ne change pas ce qui est en lui-même."],
+["29:69","Ceux qui luttent pour Notre cause, Nous les guiderons certes sur Nos chemins. Allah est avec les bienfaisants."],
+["2:153","Ô vous qui croyez ! Cherchez secours dans la patience et la prière. Allah est avec les patients."],
+["2:286","Allah n'impose à aucune âme une charge supérieure à sa capacité."],
+["94:5-6","À côté de la difficulté, il y a certes une facilité. À côté de la difficulté, il y a certes une facilité."],
+["3:139","Ne faiblissez pas et ne vous affligez pas, alors que vous êtes les plus élevés, si vous êtes croyants."],
+["9:129","Allah me suffit. Il n'y a de dieu que Lui. En Lui je place ma confiance, et Il est le Seigneur du Trône immense."]]],
+["L'humilité",[
+["25:63","Les serviteurs du Tout Miséricordieux sont ceux qui marchent humblement sur terre, et qui, lorsque les ignorants s'adressent à eux, répondent : Paix !"],
+["31:18","Ne détourne pas ton visage des gens avec dédain, et ne foule pas la terre avec arrogance : Allah n'aime pas le présomptueux plein de gloriole."],
+["17:37","Ne marche pas sur terre avec arrogance : tu ne fendras jamais la terre, et tu n'atteindras jamais la hauteur des montagnes."],
+["49:13","Le plus noble d'entre vous auprès d'Allah est le plus pieux."]]],
+["La lumière",[
+["3:134","Ceux qui dépensent dans l'aisance comme dans l'adversité, qui maîtrisent leur colère et pardonnent aux gens. Allah aime les bienfaisants."],
+["41:34","La bonne action et la mauvaise ne sont pas égales. Repousse le mal par ce qui est meilleur : et voilà que celui avec qui tu avais une inimitié devient comme un ami chaleureux."],
+["2:261","Ceux qui dépensent leurs biens dans le sentier d'Allah ressemblent à un grain d'où naissent sept épis, chaque épi portant cent grains. Allah multiplie pour qui Il veut."],
+["76:8-9","Ils offrent la nourriture, malgré leur amour pour elle, au pauvre, à l'orphelin et au captif : Nous vous nourrissons pour le seul visage d'Allah ; nous ne voulons de vous ni récompense ni gratitude."],
+["2:83","Et dites aux gens de bonnes paroles."],
+["17:23","Ton Seigneur a décrété que vous n'adoriez que Lui, et que vous soyez bienfaisants envers vos père et mère."],
+["14:7","Si vous êtes reconnaissants, très certainement J'augmenterai pour vous."]]],
+["Ma vie pour Lui",[
+["6:162-163","Dis : Ma prière, mes actes de dévotion, ma vie et ma mort appartiennent à Allah, Seigneur des mondes. Il n'a point d'associé."],
+["51:56","Je n'ai créé les djinns et les hommes que pour qu'ils M'adorent."],
+["59:18","Ô vous qui croyez ! Craignez Allah, et que chaque âme considère ce qu'elle a avancé pour demain."],
+["3:8","Notre Seigneur, ne laisse pas dévier nos cœurs après nous avoir guidés, et accorde-nous Ta miséricorde. C'est Toi le Donateur."],
+["2:201","Notre Seigneur, accorde-nous une belle part ici-bas et une belle part dans l'au-delà, et protège-nous du châtiment du Feu."]]]
+];
+
+const HADITH=[
+["Tout fils d'Adam commet des fautes, et les meilleurs de ceux qui fautent sont ceux qui se repentent.","Tirmidhi"],
+["Un serviteur commet un péché et dit : Seigneur, pardonne-moi. Allah dit : Mon serviteur a péché, et il sait qu'il a un Seigneur qui pardonne et qui demande des comptes. Puis il recommence, et demande pardon encore, et encore. Et Allah dit : J'ai pardonné à Mon serviteur.","Bukhari, Muslim (sens)"],
+["Allah se réjouit davantage du repentir de Son serviteur que l'un de vous qui retrouve, dans le désert, sa monture perdue avec toutes ses provisions.","Bukhari, Muslim (sens)"],
+["Chaque nuit, dans son dernier tiers, notre Seigneur descend au ciel le plus proche et dit : Qui M'invoque, que Je lui réponde ? Qui Me demande, que Je lui donne ? Qui implore Mon pardon, que Je lui pardonne ?","Bukhari, Muslim"],
+["Crains Allah où que tu sois, fais suivre la mauvaise action d'une bonne qui l'effacera, et comporte-toi avec les gens avec un bon caractère.","Tirmidhi"],
+["Le fort n'est pas celui qui terrasse les autres. Le fort est celui qui se maîtrise au moment de la colère.","Bukhari, Muslim"],
+["Il y a dans le corps un morceau de chair : s'il est sain, tout le corps est sain ; s'il est corrompu, tout le corps est corrompu. C'est le cœur.","Bukhari, Muslim"],
+["Allah ne regarde ni vos corps ni vos apparences, mais Il regarde vos cœurs et vos actes.","Muslim"],
+["Parmi les sept qu'Allah abritera de Son ombre le jour où il n'y aura d'autre ombre que la Sienne : un jeune homme qui a grandi dans l'adoration d'Allah ; un homme qu'une femme de rang et de beauté invite et qui répond : Je crains Allah ; celui qui donne en aumône si discrètement que sa main gauche ignore ce que donne sa droite ; et celui qui s'est souvenu d'Allah dans la solitude, les yeux en larmes.","Bukhari, Muslim (extrait)"],
+["Le jeûne est un bouclier.","Bukhari, Muslim"],
+["Ton sourire à ton frère est une aumône.","Tirmidhi"],
+["Aucun de vous ne croit vraiment tant qu'il n'aime pas pour son frère ce qu'il aime pour lui-même.","Bukhari, Muslim"],
+["Quiconque s'humilie pour Allah, Allah l'élève.","Muslim"],
+["Les actes les plus aimés d'Allah sont les plus constants, même s'ils sont peu nombreux.","Bukhari, Muslim"],
+["Moi, je prie et je dors, je jeûne et je romps le jeûne. Quiconque se détourne de ma Sunna n'est pas des miens.","Bukhari, Muslim"],
+["Le croyant voit ses péchés comme s'il était assis au pied d'une montagne qu'il craint de voir tomber sur lui ; le pervers voit les siens comme une mouche passée devant son nez. (Parole de ʿAbdullâh ibn Masʿûd)","Bukhari"]
+];
+
+const PSALMS=[
+["Le retour",[
+["51","versets choisis",[[3,"Ô Allah ! aie pitié de moi dans ta bonté ; selon ta grande miséricorde, efface mes transgressions ;"],[4,"Lave-moi complètement de mon iniquité, et purifie-moi de mon péché."],[5,"Car je reconnais mes transgressions, et mon péché est constamment devant moi."],[6,"J'ai péché contre toi seul, et j'ai fait ce qui est mal à tes yeux, en sorte que tu seras juste dans ta sentence, sans reproche dans ton jugement."],[8,"Mais tu veux que la vérité soit au fond du cœur : fais donc pénétrer la sagesse au dedans de moi !"],[9,"Purifie-moi avec l'hysope, et je serai pur ; lave-moi, et je serai plus blanc que la neige."],[10,"Annonce-moi l'allégresse et la joie, et les os que tu as brisés se réjouiront."],[11,"Détourne ton regard de mes péchés, efface toutes mes iniquités."],[12,"Ô Allah ! crée en moi un cœur pur, renouvelle en moi un esprit bien disposé."],[13,"Ne me rejette pas loin de ta face, ne me retire pas ton esprit saint."],[14,"Rends-moi la joie de ton salut, et qu'un esprit de bonne volonté me soutienne !"],[15,"J'enseignerai tes voies à ceux qui les transgressent, et les pécheurs reviendront à toi."],[17,"Seigneur ! ouvre mes lèvres, et ma bouche publiera ta louange."],[19,"Les sacrifices qui sont agréables à Allah, c'est un esprit brisé : ô Allah ! tu ne dédaignes pas un cœur brisé et contrit."]]],
+["32","versets choisis",[[1,"Heureux celui à qui la transgression est remise, à qui le péché est pardonné !"],[2,"Heureux l'homme à qui Allah n'impute pas d'iniquité, et dans l'esprit duquel il n'y a point de fraude !"],[3,"Tant que je me suis tu, mes os se consumaient, je gémissais toute la journée ;"],[5,"Je t'ai fait connaître mon péché, je n'ai pas caché mon iniquité ; j'ai dit : J'avouerai mes transgressions à Allah ! Et tu as effacé la peine de mon péché."]]],
+["130","versets 1 à 6",[[1,"Du fond de l'abîme je t'invoque, ô Allah !"],[2,"Seigneur, écoute ma voix ! Que tes oreilles soient attentives à la voix de mes supplications !"],[3,"Si tu gardais le souvenir des iniquités, ô Allah, Seigneur, qui pourrait subsister ?"],[4,"Mais le pardon se trouve auprès de toi, afin qu'on te craigne."],[5,"J'espère en Allah, mon âme espère, et j'attends sa promesse."],[6,"Mon âme compte sur le Seigneur, plus que les gardes ne comptent sur le matin, que les gardes ne comptent sur le matin."]]],
+["25","verset 7",[[7,"Ne te souviens pas des fautes de ma jeunesse ni de mes transgressions ; souviens-toi de moi selon ta miséricorde, à cause de ta bonté, ô Allah !"]]],
+["103","versets choisis",[[1,"Mon âme, bénis Allah ! Que tout ce qui est en moi bénisse son saint nom !"],[2,"Mon âme, bénis Allah, et n'oublie aucun de ses bienfaits !"],[3,"C'est lui qui pardonne toutes tes iniquités, qui guérit toutes tes maladies ;"],[4,"C'est lui qui délivre ta vie de la fosse, qui te couronne de bonté et de miséricorde ;"],[5,"C'est lui qui rassasie de biens ta vieillesse, qui te fait rajeunir comme l'aigle."],[8,"Allah est miséricordieux et compatissant, lent à la colère et riche en bonté ;"],[10,"Il ne nous traite pas selon nos péchés, il ne nous punit pas selon nos iniquités."],[11,"Mais autant les cieux sont élevés au-dessus de la terre, autant sa bonté est grande pour ceux qui le craignent ;"],[12,"Autant l'orient est éloigné de l'occident, autant il éloigne de nous nos transgressions."],[14,"Car il sait de quoi nous sommes formés, il se souvient que nous sommes poussière."]]]]],
+["Le cœur brisé",[
+["40","versets 2 et 3",[[2,"J'avais mis en Allah mon espérance ; et il s'est incliné vers moi, il a écouté mes cris."],[3,"Il m'a retiré de la fosse de destruction, du fond de la boue ; et il a dressé mes pieds sur le roc, il a affermi mes pas."]]],
+["34","versets choisis",[[2,"Je bénirai Allah en tout temps ; sa louange sera toujours dans ma bouche."],[5,"J'ai cherché Allah, et il m'a répondu ; il m'a délivré de toutes mes frayeurs."],[6,"Quand on tourne vers lui les regards, on est rayonnant de joie, et le visage ne se couvre pas de honte."],[9,"Sentez et voyez combien Allah est bon ! Heureux l'homme qui cherche en lui son refuge !"],[19,"Allah est près de ceux qui ont le cœur brisé, et il sauve ceux qui ont l'esprit dans l'abattement."]]],
+["147","verset 3",[[3,"Il guérit ceux qui ont le cœur brisé, et il panse leurs blessures."]]],
+["30","versets 6 et 12",[[6,"Car sa colère dure un instant, mais sa grâce toute la vie ; le soir arrivent les pleurs, et le matin l'allégresse."],[12,"Et tu as changé mes lamentations en allégresse, tu as délié mon sac, et tu m'as ceint de joie."]]],
+["42","versets choisis",[[2,"Comme une biche soupire après des courants d'eau, ainsi mon âme soupire après toi, ô Allah !"],[3,"Mon âme a soif d'Allah, du Vivant : quand irai-je et paraîtrai-je devant la face d'Allah ?"],[12,"Pourquoi t'abats-tu, mon âme, et gémis-tu au dedans de moi ? Espère en Allah, car je le louerai encore ; il est mon salut et mon Seigneur."]]]]],
+["La pureté",[
+["119","versets choisis",[[9,"Comment le jeune homme rendra-t-il pur son sentier ? En se dirigeant d'après ta parole."],[10,"Je te cherche de tout mon cœur : ne me laisse pas égarer loin de tes commandements !"],[11,"Je serre ta parole dans mon cœur, afin de ne pas pécher contre toi."],[37,"Détourne mes yeux de la vue des choses vaines, fais-moi vivre dans ta voie !"],[105,"Ta parole est une lampe à mes pieds, et une lumière sur mon sentier."]]],
+["101","verset 3",[[3,"Je ne mettrai rien de mauvais devant mes yeux ; je hais la conduite des pécheurs : elle ne s'attachera point à moi."]]],
+["139","versets choisis",[[1,"Ô Allah ! tu me sondes et tu me connais,"],[2,"Tu sais quand je m'assieds et quand je me lève, tu pénètres de loin ma pensée ;"],[3,"Tu sais quand je marche et quand je me couche, et tu pénètres toutes mes voies."],[7,"Où irais-je loin de ton esprit, et où fuirais-je loin de ta face ?"],[11,"Si je dis : Au moins les ténèbres me couvriront, la nuit devient lumière autour de moi ;"],[12,"Même les ténèbres ne sont pas obscures pour toi, la nuit brille comme le jour, et les ténèbres comme la lumière."],[14,"Je te loue de ce que je suis une créature si merveilleuse. Tes œuvres sont admirables, et mon âme le reconnaît bien."],[23,"Sonde-moi, ô Allah, et connais mon cœur ! Éprouve-moi, et connais mes pensées !"],[24,"Regarde si je suis sur une mauvaise voie, et conduis-moi sur la voie de l'éternité !"]]],
+["19","versets 13 à 15",[[13,"Qui connaît ses égarements ? Pardonne-moi ceux que j'ignore."],[14,"Préserve aussi ton serviteur des orgueilleux ; qu'ils ne dominent point sur moi ! Alors je serai intègre, innocent de grands péchés."],[15,"Reçois favorablement les paroles de ma bouche et les sentiments de mon cœur, ô Allah, mon rocher et mon libérateur !"]]]]],
+["La force",[
+["18","versets choisis",[[2,"Je t'aime, ô Allah, ma force !"],[3,"Ô Allah, mon rocher, ma forteresse, mon libérateur ! Mon Seigneur, mon rocher, où je trouve un abri ! Mon bouclier, la force qui me sauve, ma haute retraite !"],[33,"C'est Allah qui me ceint de force, et qui me conduit dans la voie droite."],[35,"Il exerce mes mains au combat, et mes bras tendent l'arc d'airain."]]],
+["27","versets choisis",[[1,"Allah est ma lumière et mon salut : de qui aurais-je crainte ? Allah est le soutien de ma vie : de qui aurais-je peur ?"],[4,"Je demande à Allah une chose, que je désire ardemment : je voudrais habiter toute ma vie dans la maison d'Allah, pour contempler la magnificence d'Allah et pour admirer son temple."],[14,"Espère en Allah ! Fortifie-toi et que ton cœur s'affermisse ! Espère en Allah !"]]],
+["46","versets 2 et 11",[[2,"Allah est pour nous un refuge et un appui, un secours qui ne manque jamais dans la détresse."],[11,"Arrêtez, et sachez que je suis Allah : je domine sur les nations, je domine sur la terre."]]],
+["62","versets 2 et 3",[[2,"Oui, c'est en Allah que mon âme se confie ; de lui vient mon salut."],[3,"Oui, c'est lui qui est mon rocher et mon salut ; ma haute retraite : je ne chancellerai guère."]]],
+["91","versets 1 et 2",[[1,"Celui qui demeure sous l'abri du Très-Haut repose à l'ombre du Tout-Puissant."],[2,"Je dis à Allah : Mon refuge et ma forteresse, mon Seigneur en qui je me confie !"]]]]],
+["La confiance",[
+["23","en entier",[[1,"Allah est mon berger : je ne manquerai de rien."],[2,"Il me fait reposer dans de verts pâturages, il me dirige près des eaux paisibles."],[3,"Il restaure mon âme, il me conduit dans les sentiers de la justice, à cause de son nom."],[4,"Quand je marche dans la vallée de l'ombre de la mort, je ne crains aucun mal, car tu es avec moi : ta houlette et ton bâton me rassurent."],[5,"Tu dresses devant moi une table, en face de mes adversaires ; tu oins d'huile ma tête, et ma coupe déborde."],[6,"Oui, le bonheur et la grâce m'accompagneront tous les jours de ma vie, et j'habiterai dans la maison d'Allah jusqu'à la fin de mes jours."]]],
+["121","en entier",[[1,"Je lève mes yeux vers les montagnes… d'où me viendra le secours ?"],[2,"Le secours me vient d'Allah, qui a fait les cieux et la terre."],[3,"Il ne permettra point que ton pied chancelle ; celui qui te garde ne sommeillera point."],[4,"Voici, il ne sommeille ni ne dort, celui qui garde Israël."],[5,"Allah est celui qui te garde, Allah est ton ombre à ta main droite."],[6,"Pendant le jour le soleil ne te frappera point, ni la lune pendant la nuit."],[7,"Allah te gardera de tout mal, il gardera ton âme ;"],[8,"Allah gardera ton départ et ton arrivée, dès maintenant et à jamais."]]],
+["37","versets 4 et 5",[[4,"Fais d'Allah tes délices, et il te donnera ce que ton cœur désire."],[5,"Recommande ton sort à Allah, mets en lui ta confiance, et il agira."]]],
+["16","versets 8 et 11",[[8,"J'ai constamment Allah sous mes yeux ; quand il est à ma droite, je ne chancelle pas."],[11,"Tu me feras connaître le sentier de la vie ; il y a d'abondantes joies devant ta face, des délices éternelles à ta droite."]]]]],
+["L'humilité",[
+["131","versets 1 et 2",[[1,"Ô Allah ! je n'ai ni un cœur qui s'enfle, ni des regards hautains ; je ne m'occupe pas de choses trop grandes et trop relevées pour moi."],[2,"Loin de là, j'ai l'âme calme et tranquille, comme un enfant sevré qui est auprès de sa mère ; j'ai l'âme comme un enfant sevré."]]]]],
+["Matin et soir",[
+["5","verset 4",[[4,"Ô Allah ! le matin tu entends ma voix ; le matin je me tourne vers toi, et je regarde."]]],
+["143","versets 8 et 10",[[8,"Fais-moi dès le matin entendre ta bonté ! Car je me confie en toi. Fais-moi connaître le chemin où je dois marcher ! Car j'élève à toi mon âme."],[10,"Enseigne-moi à faire ta volonté ! Car tu es mon Seigneur. Que ton bon esprit me conduise sur la voie droite !"]]],
+["90","verset 12",[[12,"Enseigne-nous à bien compter nos jours, afin que nous appliquions notre cœur à la sagesse."]]],
+["4","verset 9",[[9,"Je me couche et je m'endors en paix, car toi seul, ô Allah ! tu me donnes la sécurité dans ma demeure."]]]]],
+["La louange",[
+["100","en entier",[[1,"Poussez vers Allah des cris de joie, vous tous, habitants de la terre !"],[2,"Servez Allah avec joie, venez avec allégresse en sa présence !"],[3,"Sachez qu'Allah est Dieu ! C'est lui qui nous a faits, et nous lui appartenons ; nous sommes son peuple, et le troupeau de son pâturage."],[4,"Entrez dans ses portes avec des louanges, dans ses parvis avec des cantiques ! Célébrez-le, bénissez son nom !"],[5,"Car Allah est bon ; sa bonté dure toujours, et sa fidélité de génération en génération."]]],
+["63","versets 2 et 4",[[2,"Ô Allah ! tu es mon Seigneur, je te cherche ; mon âme a soif de toi, mon corps soupire après toi, dans une terre aride, desséchée, sans eau."],[4,"Car ta bonté vaut mieux que la vie : mes lèvres célèbrent tes louanges."]]],
+["145","versets choisis",[[8,"Allah est miséricordieux et compatissant, lent à la colère et plein de bonté."],[9,"Allah est bon envers tous, et ses compassions s'étendent sur toutes ses œuvres."],[18,"Allah est près de tous ceux qui l'invoquent, de tous ceux qui l'invoquent avec sincérité."]]]]],
+["Le chemin",[
+["1","en entier",[[1,"Heureux l'homme qui ne marche pas selon le conseil des méchants, qui ne s'arrête pas sur la voie des pécheurs, et qui ne s'assied pas en compagnie des moqueurs,"],[2,"Mais qui trouve son plaisir dans la loi d'Allah, et qui la médite jour et nuit !"],[3,"Il est comme un arbre planté près d'un courant d'eau, qui donne son fruit en sa saison, et dont le feuillage ne se flétrit point : tout ce qu'il fait lui réussit."],[4,"Il n'en est pas ainsi des méchants : ils sont comme la paille que le vent dissipe."],[5,"C'est pourquoi les méchants ne résistent pas au jour du jugement, ni les pécheurs dans l'assemblée des justes ;"],[6,"Car Allah connaît la voie des justes, et la voie des pécheurs mène à la ruine."]]],
+["86","verset 11",[[11,"Enseigne-moi tes voies, ô Allah ! Je marcherai dans ta fidélité. Dispose mon cœur à la crainte de ton nom."]]]]]
+];
+
+const BIBLE=[
+["Marc 12:29-30","ʿÎsâ","Voici le premier : Écoute, Israël, Allah, notre Seigneur, est l'unique Seigneur ; et : Tu aimeras Allah de tout ton cœur, de toute ton âme, de toute ta pensée, et de toute ta force."],
+["Matthieu 5:5","ʿÎsâ","Heureux les débonnaires, car ils hériteront la terre !"],
+["Matthieu 5:8","ʿÎsâ","Heureux ceux qui ont le cœur pur, car ils verront Allah !"],
+["Matthieu 5:14","ʿÎsâ","Vous êtes la lumière du monde. Une ville située sur une montagne ne peut être cachée."],
+["Matthieu 6:3","ʿÎsâ","Mais quand tu fais l'aumône, que ta main gauche ne sache pas ce que fait ta droite."],
+["Matthieu 23:12","ʿÎsâ","Quiconque s'élèvera sera abaissé, et quiconque s'abaissera sera élevé."],
+["Matthieu 26:41","ʿÎsâ","Veillez et priez, afin que vous ne tombiez pas dans la tentation ; l'esprit est bien disposé, mais la chair est faible."],
+["Michée 6:8","Michée","On t'a fait connaître, ô homme, ce qui est bien ; et ce qu'Allah demande de toi, c'est que tu pratiques la justice, que tu aimes la miséricorde, et que tu marches humblement avec Allah."],
+["Michée 7:8","Michée","Ne te réjouis pas à mon sujet, mon ennemie ! Car si je suis tombé, je me relèverai ; si je suis assis dans les ténèbres, Allah sera ma lumière."],
+["Proverbes 3:5-6","Sulaymân","Confie-toi en Allah de tout ton cœur, et ne t'appuie pas sur ta sagesse ; reconnais-le dans toutes tes voies, et il aplanira tes sentiers."],
+["Proverbes 4:23","Sulaymân","Garde ton cœur plus que toute autre chose, car de lui viennent les sources de la vie."],
+["Proverbes 16:18","Sulaymân","L'arrogance précède la ruine, et l'orgueil précède la chute."],
+["Proverbes 24:16","Sulaymân","Car sept fois le juste tombe, et il se relève."],
+["Ésaïe 1:18","Ésaïe","Venez et plaidons ! dit Allah. Si vos péchés sont comme le cramoisi, ils deviendront blancs comme la neige."],
+["Ésaïe 40:31","Ésaïe","Mais ceux qui se confient en Allah renouvellent leur force. Ils prennent le vol comme les aigles ; ils courent, et ne se lassent point, ils marchent, et ne se fatiguent point."],
+["Ésaïe 41:10","Ésaïe","Ne crains rien, car je suis avec toi ; ne promène pas des regards inquiets, car je suis ton Seigneur ; je te fortifie, je viens à ton secours, je te soutiens de ma droite triomphante."],
+["Lamentations 3:22-23","Jérémie","Les bontés d'Allah ne sont pas épuisées, ses compassions ne sont pas à leur terme ; elles se renouvellent chaque matin. Oh ! que ta fidélité est grande !"],
+["Job 31:1","Ayyûb","J'avais fait un pacte avec mes yeux, et je n'aurais pas arrêté mes regards sur une vierge."],
+["Josué 1:9","Josué","Fortifie-toi et prends courage ! Ne t'effraie point et ne t'épouvante point, car Allah, ton Seigneur, est avec toi dans tout ce que tu entreprendras."]
+];
+
+const DUAS=[
+["Au réveil",[
+{t:"Al-ḥamdu lillâhi-lladhî aḥyânâ baʿda mâ amâtanâ wa ilayhi-n-nushûr.",f:"Louange à Allah qui nous a rendu la vie après nous avoir fait mourir, et c'est vers Lui la résurrection.",s:"Bukhari"}]],
+["Matin et soir",[
+{t:"Aṣbaḥnâ wa aṣbaḥa-l-mulku lillâh, wa-l-ḥamdu lillâh, lâ ilâha illa-llâhu waḥdahu lâ sharîka lah, lahu-l-mulku wa lahu-l-ḥamdu wa huwa ʿalâ kulli shayʾin qadîr.",f:"Nous voici au matin, et la royauté appartient à Allah. Louange à Allah. Il n'y a de dieu qu'Allah, Seul, sans associé. À Lui la royauté, à Lui la louange, et Il est capable de toute chose.",s:"Muslim",n:"Le soir, dis : Amsaynâ wa amsa-l-mulku lillâh… (Nous voici au soir…)."},
+{t:"Bismillâhi-lladhî lâ yaḍurru maʿa-smihi shayʾun fi-l-arḍi wa lâ fi-s-samâʾ, wa huwa-s-samîʿu-l-ʿalîm.",f:"Au nom d'Allah, avec le nom de qui rien ne peut nuire, ni sur terre ni dans le ciel. Il est l'Audient, l'Omniscient.",s:"Abu Dawud, Tirmidhi",x:"3 fois"},
+{t:"Raḍîtu billâhi rabbâ, wa bil-islâmi dînâ, wa bi-Muḥammadin ṣalla-llâhu ʿalayhi wa sallama nabiyyâ.",f:"J'agrée Allah comme Seigneur, l'islam comme religion et Muhammad ﷺ comme prophète.",s:"Abu Dawud, Tirmidhi",x:"3 fois"},
+{t:"Ḥasbiya-llâhu lâ ilâha illâ huwa, ʿalayhi tawakkaltu wa huwa rabbu-l-ʿarshi-l-ʿaẓîm.",f:"Allah me suffit, il n'y a de dieu que Lui. En Lui je place ma confiance, et Il est le Seigneur du Trône immense.",s:"Abu Dawud",x:"7 fois"},
+{t:"Allâhumma anta rabbî lâ ilâha illâ ant, khalaqtanî wa ana ʿabduk, wa ana ʿalâ ʿahdika wa waʿdika ma-staṭaʿt, aʿûdhu bika min sharri mâ ṣanaʿt, abûʾu laka bi-niʿmatika ʿalayya, wa abûʾu bi-dhanbî, faghfir lî fa-innahu lâ yaghfiru-dh-dhunûba illâ ant.",f:"Ô Allah, Tu es mon Seigneur, il n'y a de dieu que Toi. Tu m'as créé et je suis Ton serviteur. Je tiens Ton pacte et Ta promesse autant que je le peux. Je cherche refuge auprès de Toi contre le mal que j'ai commis. Je reconnais Ton bienfait sur moi, et je reconnais mon péché : pardonne-moi, car nul ne pardonne les péchés sauf Toi.",s:"Bukhari",n:"Sayyid al-istighfâr, le maître des demandes de pardon. Celui qui la dit avec certitude le jour et meurt avant le soir est des gens du Paradis, et de même la nuit."},
+{t:"Aʿûdhu bi-kalimâti-llâhi-t-tâmmâti min sharri mâ khalaq.",f:"Je cherche refuge dans les paroles parfaites d'Allah contre le mal de ce qu'Il a créé.",s:"Muslim",x:"3 fois le soir"}]],
+["Ablutions",[
+{t:"Ash-hadu an lâ ilâha illa-llâhu waḥdahu lâ sharîka lah, wa ash-hadu anna Muḥammadan ʿabduhu wa rasûluh.",f:"J'atteste qu'il n'y a de dieu qu'Allah, Seul, sans associé, et j'atteste que Muhammad est Son serviteur et Son messager.",s:"Muslim",n:"À dire après les ablutions : les huit portes du Paradis s'ouvrent pour lui."}]],
+["Maison",[
+{t:"Bismillâh, tawakkaltu ʿala-llâh, wa lâ ḥawla wa lâ quwwata illâ billâh.",f:"Au nom d'Allah, je place ma confiance en Allah, et il n'y a de force ni de puissance qu'en Allah.",s:"Abu Dawud, Tirmidhi",n:"En sortant de chez toi."},
+{t:"Bismillâhi walajnâ, wa bismillâhi kharajnâ, wa ʿalâ rabbinâ tawakkalnâ.",f:"Au nom d'Allah nous entrons, au nom d'Allah nous sortons, et en notre Seigneur nous plaçons notre confiance.",s:"Abu Dawud",n:"En entrant, puis salue ceux qui sont là."}]],
+["Mosquée",[
+{t:"Allâhumma-ftaḥ lî abwâba raḥmatik.",f:"Ô Allah, ouvre-moi les portes de Ta miséricorde.",s:"Muslim",n:"En entrant, pied droit d'abord."},
+{t:"Allâhumma innî asʾaluka min faḍlik.",f:"Ô Allah, je Te demande de Ta grâce.",s:"Muslim",n:"En sortant."}]],
+["Repas et jeûne",[
+{t:"Bismillâh.",f:"Au nom d'Allah.",s:"Abu Dawud, Tirmidhi",n:"Si tu as oublié au début : Bismillâhi awwalahu wa âkhirah (au nom d'Allah, au début et à la fin)."},
+{t:"Al-ḥamdu lillâhi-lladhî aṭʿamanî hâdhâ wa razaqanîhi min ghayri ḥawlin minnî wa lâ quwwah.",f:"Louange à Allah qui m'a nourri de ceci et me l'a accordé sans force ni puissance de ma part.",s:"Abu Dawud, Tirmidhi",n:"Après le repas."},
+{t:"Dhahaba-ẓ-ẓamaʾu wa-btallati-l-ʿurûqu wa thabata-l-ajru in shâʾa-llâh.",f:"La soif est partie, les veines sont humectées, et la récompense est acquise, si Allah le veut.",s:"Abu Dawud",n:"À la rupture du jeûne."}]],
+["Toilettes",[
+{t:"Bismillâh. Allâhumma innî aʿûdhu bika mina-l-khubuthi wa-l-khabâʾith.",f:"Au nom d'Allah. Ô Allah, je cherche refuge auprès de Toi contre les démons, mâles et femelles.",s:"Bukhari, Muslim",n:"En entrant. En sortant : Ghufrânak (Ton pardon !), rapporté par Abu Dawud et Tirmidhi."}]],
+["Repentir",[
+{t:"Rabbanâ ẓalamnâ anfusanâ wa in lam taghfir lanâ wa tarḥamnâ lanakûnanna mina-l-khâsirîn.",f:"Notre Seigneur, nous nous sommes fait du tort à nous-mêmes. Si Tu ne nous pardonnes pas et ne nous fais pas miséricorde, nous serons parmi les perdants.",s:"Coran 7:23",n:"La duʿâʾ d'Adam."},
+{t:"Lâ ilâha illâ anta subḥânaka innî kuntu mina-ẓ-ẓâlimîn.",f:"Il n'y a de dieu que Toi. Gloire à Toi ! J'ai été parmi les injustes.",s:"Coran 21:87 ; Tirmidhi",n:"La duʿâʾ de Yûnus. Le Prophète ﷺ a dit qu'aucun musulman ne l'invoque sans être exaucé."},
+{t:"Rabbi-ghfir lî wa tub ʿalayya innaka anta-t-tawwâbu-r-raḥîm.",f:"Seigneur, pardonne-moi et accepte mon repentir, car c'est Toi qui acceptes le repentir, le Très Miséricordieux.",s:"Abu Dawud, Tirmidhi",x:"100 fois",n:"On comptait que le Prophète ﷺ la disait cent fois en une seule assise."},
+{t:"Astaghfiru-llâha wa atûbu ilayh.",f:"Je demande pardon à Allah et je reviens vers Lui.",s:"Bukhari",n:"Le Prophète ﷺ la disait plus de soixante-dix fois par jour."}]],
+["Tentation et pureté",[
+{t:"Aʿûdhu billâhi mina-sh-shayṭâni-r-rajîm.",f:"Je cherche refuge auprès d'Allah contre le Diable banni.",s:"Coran 16:98"},
+{t:"Rabbi-s-sijnu aḥabbu ilayya mimmâ yadʿûnanî ilayh, wa illâ taṣrif ʿannî kaydahunna aṣbu ilayhinna wa akun mina-l-jâhilîn.",f:"Ô mon Seigneur, la prison m'est préférable à ce à quoi elles m'invitent. Et si Tu n'écartes pas de moi leur ruse, je pencherai vers elles et je serai du nombre des ignorants.",s:"Coran 12:33",n:"La duʿâʾ de Yûsuf, jeune, seul et loin des siens."},
+{t:"Allâhumma innî asʾaluka-l-hudâ wa-t-tuqâ wa-l-ʿafâfa wa-l-ghinâ.",f:"Ô Allah, je Te demande la guidée, la piété, la chasteté et la suffisance.",s:"Muslim"},
+{t:"Allâhumma-ghfir dhanbî, wa ṭahhir qalbî, wa ḥaṣṣin farjî.",f:"Ô Allah, pardonne mon péché, purifie mon cœur et préserve ma chasteté.",s:"Ahmad",n:"Adaptée à la première personne de la duʿâʾ que le Prophète ﷺ fit pour un jeune homme venu le voir."},
+{t:"Yâ muqalliba-l-qulûb, thabbit qalbî ʿalâ dînik.",f:"Ô Toi qui retournes les cœurs, affermis mon cœur sur Ta religion.",s:"Tirmidhi"},
+{t:"Allâhumma muṣarrifa-l-qulûb, ṣarrif qulûbanâ ʿalâ ṭâʿatik.",f:"Ô Allah, Toi qui orientes les cœurs, oriente nos cœurs vers Ton obéissance.",s:"Muslim"}]],
+["Angoisse et tristesse",[
+{t:"Allâhumma innî aʿûdhu bika mina-l-hammi wa-l-ḥazan, wa-l-ʿajzi wa-l-kasal, wa-l-bukhli wa-l-jubn, wa ḍalaʿi-d-dayni wa ghalabati-r-rijâl.",f:"Ô Allah, je cherche refuge auprès de Toi contre le souci et la tristesse, l'impuissance et la paresse, l'avarice et la lâcheté, le poids des dettes et la domination des hommes.",s:"Bukhari"},
+{t:"Lâ ilâha illa-llâhu-l-ʿaẓîmu-l-ḥalîm, lâ ilâha illa-llâhu rabbu-l-ʿarshi-l-ʿaẓîm, lâ ilâha illa-llâhu rabbu-s-samâwâti wa rabbu-l-arḍi wa rabbu-l-ʿarshi-l-karîm.",f:"Il n'y a de dieu qu'Allah, l'Immense, le Longanime. Il n'y a de dieu qu'Allah, Seigneur du Trône immense. Il n'y a de dieu qu'Allah, Seigneur des cieux, Seigneur de la terre et Seigneur du Trône noble.",s:"Bukhari, Muslim",n:"L'invocation de la détresse."},
+{t:"Allâhumma raḥmataka arjû, fa-lâ takilnî ilâ nafsî ṭarfata ʿayn, wa aṣliḥ lî shaʾnî kullah, lâ ilâha illâ ant.",f:"Ô Allah, c'est Ta miséricorde que j'espère : ne me confie pas à moi-même, ne serait-ce qu'un clin d'œil, et arrange toutes mes affaires. Il n'y a de dieu que Toi.",s:"Abu Dawud"},
+{t:"Yâ ḥayyu yâ qayyûm, bi-raḥmatika astaghîth.",f:"Ô Vivant, ô Subsistant, par Ta miséricorde je demande secours.",s:"Tirmidhi"}]],
+["Colère",[
+{t:"Aʿûdhu billâhi mina-sh-shayṭâni-r-rajîm.",f:"Je cherche refuge auprès d'Allah contre le Diable banni.",s:"Bukhari, Muslim",n:"Si tu es debout, assieds-toi. Fais tes ablutions. Tais-toi jusqu'à ce que ça passe."}]],
+["Études et examens",[
+{t:"Rabbi zidnî ʿilmâ.",f:"Seigneur, accrois ma science.",s:"Coran 20:114"},
+{t:"Rabbi-shraḥ lî ṣadrî, wa yassir lî amrî, wa-ḥlul ʿuqdatan min lisânî, yafqahû qawlî.",f:"Seigneur, ouvre-moi ma poitrine, facilite-moi ma tâche, et dénoue ma langue, afin qu'ils comprennent mes paroles.",s:"Coran 20:25-28",n:"La duʿâʾ de Mûsâ, avant un oral ou un examen."},
+{t:"Allâhumma lâ sahla illâ mâ jaʿaltahu sahlâ, wa anta tajʿalu-l-ḥazna idhâ shiʾta sahlâ.",f:"Ô Allah, rien n'est facile sauf ce que Tu rends facile, et Tu rends facile la difficulté quand Tu le veux.",s:"Ibn Hibbân"},
+{t:"Allâhumma-nfaʿnî bimâ ʿallamtanî, wa ʿallimnî mâ yanfaʿunî, wa zidnî ʿilmâ.",f:"Ô Allah, fais-moi profiter de ce que Tu m'as enseigné, enseigne-moi ce qui m'est utile, et accrois ma science.",s:"Tirmidhi, Ibn Mâjah"}]],
+["Décision (istikhâra)",[
+{t:"Allâhumma innî astakhîruka bi-ʿilmik, wa astaqdiruka bi-qudratik, wa asʾaluka min faḍlika-l-ʿaẓîm, fa-innaka taqdiru wa lâ aqdir, wa taʿlamu wa lâ aʿlam, wa anta ʿallâmu-l-ghuyûb. Allâhumma in kunta taʿlamu anna hâdha-l-amra khayrun lî fî dînî wa maʿâshî wa ʿâqibati amrî, fa-qdurhu lî wa yassirhu lî thumma bârik lî fîh. Wa in kunta taʿlamu anna hâdha-l-amra sharrun lî fî dînî wa maʿâshî wa ʿâqibati amrî, fa-ṣrifhu ʿannî wa-ṣrifnî ʿanh, wa-qdur liya-l-khayra ḥaythu kâna thumma arḍinî bih.",f:"Ô Allah, je Te demande de choisir pour moi par Ta science, je Te demande de m'en rendre capable par Ta puissance, et je Te demande de Ton immense grâce. Car Tu peux et je ne peux pas, Tu sais et je ne sais pas, et Tu connais parfaitement l'invisible. Ô Allah, si Tu sais que cette affaire (nomme-la) est un bien pour moi dans ma religion, ma vie et l'issue de mon affaire, décrète-la pour moi, facilite-la-moi, puis bénis-la pour moi. Et si Tu sais qu'elle est un mal pour moi dans ma religion, ma vie et l'issue de mon affaire, écarte-la de moi et écarte-moi d'elle, décrète pour moi le bien où qu'il soit, puis rends-moi satisfait de lui.",s:"Bukhari",n:"Après deux rakʿas surérogatoires."}]],
+["Caractère et amour",[
+{t:"Allâhumma-hdinî li-aḥsani-l-akhlâq, lâ yahdî li-aḥsanihâ illâ ant, wa-ṣrif ʿannî sayyiʾahâ, lâ yaṣrifu ʿannî sayyiʾahâ illâ ant.",f:"Ô Allah, guide-moi vers le meilleur des caractères, nul n'y guide sauf Toi ; et écarte de moi le mauvais caractère, nul ne l'écarte sauf Toi.",s:"Muslim"},
+{t:"Allâhumma kamâ ḥassanta khalqî fa-ḥassin khuluqî.",f:"Ô Allah, comme Tu as embelli ma création, embellis mon caractère.",s:"Ahmad"},
+{t:"Allâhumma innî asʾaluka ḥubbak, wa ḥubba man yuḥibbuk, wa-l-ʿamala-lladhî yuballighunî ḥubbak.",f:"Ô Allah, je Te demande Ton amour, l'amour de ceux qui T'aiment, et l'amour des actes qui me mènent à Ton amour.",s:"Tirmidhi"}]],
+["Parents",[
+{t:"Rabbi-rḥamhumâ kamâ rabbayânî ṣaghîrâ.",f:"Seigneur, fais-leur miséricorde comme ils m'ont élevé quand j'étais petit.",s:"Coran 17:24"}]],
+["Voyage",[
+{t:"Subḥâna-lladhî sakhkhara lanâ hâdhâ wa mâ kunnâ lahu muqrinîn, wa innâ ilâ rabbinâ la-munqalibûn.",f:"Gloire à Celui qui a mis ceci à notre service, alors que nous n'étions pas capables de le dominer. Et c'est vers notre Seigneur que nous retournerons.",s:"Coran 43:13-14"}]],
+["Gratitude et épreuve",[
+{t:"Al-ḥamdu lillâhi-lladhî bi-niʿmatihi tatimmu-ṣ-ṣâliḥât.",f:"Louange à Allah, par la grâce de qui s'accomplissent les bonnes choses.",s:"Ibn Mâjah",n:"Quand une bonne chose t'arrive."},
+{t:"Al-ḥamdu lillâhi ʿalâ kulli ḥâl.",f:"Louange à Allah en toute circonstance.",s:"Ibn Mâjah",n:"Quand une chose difficile t'arrive."}]],
+["Au coucher",[
+{t:"Bismika-llâhumma amûtu wa aḥyâ.",f:"C'est en Ton nom, ô Allah, que je meurs et que je vis.",s:"Bukhari",n:"Avant : Âyat al-Kursî (2:255) et les trois dernières sourates."},
+{t:"Allâhumma qinî ʿadhâbaka yawma tabʿathu ʿibâdak.",f:"Ô Allah, préserve-moi de Ton châtiment le jour où Tu ressusciteras Tes serviteurs.",s:"Abu Dawud, Tirmidhi",x:"3 fois"}]],
+["Dhikr",[
+{t:"Subḥâna-llâhi wa bi-ḥamdih.",f:"Gloire et louange à Allah.",s:"Bukhari, Muslim",x:"100 fois",n:"Ses péchés sont effacés, même s'ils sont comme l'écume de la mer."},
+{t:"Lâ ḥawla wa lâ quwwata illâ billâh.",f:"Il n'y a de force ni de puissance qu'en Allah.",s:"Bukhari, Muslim",n:"Un trésor parmi les trésors du Paradis."},
+{t:"Allâhumma ṣalli ʿalâ Muḥammadin wa ʿalâ âli Muḥammad.",f:"Ô Allah, prie sur Muhammad et sur la famille de Muhammad.",s:"Muslim",n:"Qui prie une fois sur le Prophète ﷺ, Allah prie sur lui dix fois. Multiplie-la le vendredi."}]],
+["Guidée",[
+{t:"Rabbanâ lâ tuzigh qulûbanâ baʿda idh hadaytanâ wa hab lanâ min ladunka raḥmah, innaka anta-l-wahhâb.",f:"Notre Seigneur, ne laisse pas dévier nos cœurs après nous avoir guidés, et accorde-nous Ta miséricorde. C'est Toi le Donateur.",s:"Coran 3:8"},
+{t:"Rabbanâ âtinâ fi-d-dunyâ ḥasanah, wa fi-l-âkhirati ḥasanah, wa qinâ ʿadhâba-n-nâr.",f:"Notre Seigneur, accorde-nous une belle part ici-bas et une belle part dans l'au-delà, et protège-nous du châtiment du Feu.",s:"Coran 2:201"}]]
+];
+
+const ROUT=[
+{d:"Lundi",v:"Humilité",p:["Jeûne (Sunna du lundi)","Parler moins de toi, écouter davantage","Servir sans te faire remarquer"],q:["25:63","Les serviteurs du Tout Miséricordieux marchent humblement sur terre."]},
+{d:"Mardi",v:"Bonté",p:["Rendre un service que personne ne t'a demandé","Une parole douce là où tu aurais été sec"],q:["41:34","Repousse le mal par ce qui est meilleur."]},
+{d:"Mercredi",v:"Patience",p:["Quinze minutes de Coran en plus","Tenir face à la vague, sans négocier"],q:["2:153","Cherchez secours dans la patience et la prière."]},
+{d:"Jeudi",v:"Pureté",p:["Jeûne (Sunna du jeudi)","Faire le ménage du téléphone : applis, abonnements, comptes","Le soir : ablutions avant de dormir"],q:["24:30","Dis aux croyants de baisser leurs regards. C'est plus pur pour eux."]},
+{d:"Vendredi",v:"Amour et gratitude",p:["Ghusl, beaux habits, Jumuʿa à la mosquée","Sourate Al-Kahf","Prières abondantes sur le Prophète ﷺ","Sadaqa du vendredi","Duʿâʾ dans la dernière heure avant Maghrib"],q:["14:7","Si vous êtes reconnaissants, très certainement J'augmenterai pour vous."]},
+{d:"Samedi",v:"Générosité et liens",p:["Appeler tes parents et ta famille","Aider quelqu'un concrètement","Donner de ton temps, pas seulement de ton argent"],q:["17:23","Soyez bienfaisants envers vos père et mère."]},
+{d:"Dimanche",v:"Muhâsaba",p:["Relire ton journal de la semaine","Une victoire à remercier, une faille à corriger","Préparer la semaine qui vient, ranger ton espace"],q:["59:18","Que chaque âme considère ce qu'elle a avancé pour demain."]}
+];
+
+const GOALS=[
+{id:"adhm",g:"Le cœur",l:"Adhkâr du matin",h:"Dans la Citadelle, rubrique Matin et soir"},
+{id:"adhs",g:"Le cœur",l:"Adhkâr du soir"},
+{id:"lect",g:"Le cœur",l:"Lecture du jour",h:"Ta lecture quotidienne, en bas de cette page"},
+{id:"dua",g:"Le cœur",l:"Duʿâʾ personnelle",h:"Avec tes mots, dans ta langue"},
+{id:"istg",g:"Le cœur",l:"Istighfâr, 100 fois",h:"Astaghfirullâha wa atûbu ilayh"},
+{id:"smile",g:"La lumière",l:"Sourire et saluer chacun",h:"« Ton sourire à ton frère est une aumône. » (Tirmidhi)"},
+{id:"ask",g:"La lumière",l:"Demander des nouvelles, et écouter vraiment"},
+{id:"kind",g:"La lumière",l:"Un acte de bonté que personne n'a demandé"},
+{id:"sadaqa",g:"La lumière",l:"Sadaqa, même petite, en secret"},
+{id:"love",g:"La lumière",l:"Un geste d'amour pour un proche",h:"Un appel, un message, une aide"},
+{id:"gaze",g:"La discipline",l:"Regard préservé",h:"24:30"},
+{id:"study",g:"La discipline",l:"Étudier pour Lui, avec excellence"},
+{id:"phone",g:"La discipline",l:"Téléphone hors de la chambre la nuit"},
+{id:"pride",g:"La discipline",l:"Aucune parole d'orgueil"},
+{id:"sleep",g:"La discipline",l:"Coucher à une heure raisonnable",h:"« Je prie et je dors… » (Bukhari, Muslim)"},
+{id:"jeune",g:"Jeûne et nuit",l:"Jeûne",h:"« Le jeûne est un bouclier. » (Bukhari, Muslim)",opt:1},
+{id:"qiyam",g:"Jeûne et nuit",l:"Prière de nuit",h:"Facultatif : le dernier tiers de la nuit",opt:1}
+];
+const PRAYERS=[["fajr","Fajr"],["dhuhr","Dhuhr"],["asr","ʿAsr"],["maghrib","Maghrib"],["isha","ʿIshâʾ"]];
+
+/* ---------------- HELPERS ---------------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const keyOf=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const dateOf=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const mOf=k=>"m-"+k.slice(0,7);
+const DAYS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const MONTHS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯʿʾ]/g,"").toLowerCase();
+const CHECK='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ---------------- STATE ---------------- */
+const LS="nour.v1";
+let store={};
+try{store=JSON.parse(localStorage.getItem(LS)||"{}")||{}}catch(e){store={}}
+const saveLS=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
+const todayKey=()=>keyOf(new Date());
+let cur=todayKey();
+const dayData=k=>{const m=mOf(k);store[m]=store[m]||{days:{}};store[m].days=store[m].days||{};return store[m].days[k]=store[m].days[k]||{c:{},j:{}}};
+const peek=k=>{const m=store[mOf(k)];return m&&m.days&&m.days[k]||{c:{},j:{}}};
+
+function applicable(k){
+  const dow=dateOf(k).getDay(),c=peek(k).c||{};
+  const ids=PRAYERS.map(p=>p[0]);
+  for(const g of GOALS){
+    if(!g.opt||c[g.id]||(g.id==="jeune"&&(dow===1||dow===4)))ids.push(g.id);
+  }
+  return ids;
+}
+function score(k){const c=peek(k).c||{},ids=applicable(k);const done=ids.filter(i=>c[i]).length;return {done,total:ids.length,p:ids.length?done/ids.length:0}}
+
+/* ---------------- SYNC (db) ---------------- */
+let db=null,uid=null,ro=false;
+const dirty={},ver={},chain={},timers={},subs={};
+const setSync=t=>{$("#sync").textContent=t};
+function touch(k){
+  const m=mOf(k);saveLS();
+  if(!db||!uid||ro)return;
+  dirty[m]=true;ver[m]=(ver[m]||0)+1;
+  clearTimeout(timers[m]);
+  timers[m]=setTimeout(()=>push(m),700);
+}
+function push(m){
+  const sent=ver[m],body=JSON.parse(JSON.stringify(store[m]||{days:{}}));
+  setSync("Enregistrement…");
+  chain[m]=(chain[m]||Promise.resolve()).then(()=>db.collection("data/users/"+uid).doc(m).set(body)).then(()=>{
+    if(ver[m]===sent)dirty[m]=false;
+    setSync("Synchronisé");
+  }).catch(e=>{
+    if(e&&e.code==="invalid_argument"){ro=true;setSync("Sauvegardé sur cet appareil")}
+    else setSync("Hors ligne : sauvegardé sur cet appareil");
+  });
+}
+function watch(m){
+  if(!db||!uid||subs[m])return;
+  let to=setTimeout(()=>setSync("Synchro pas encore joignable : sauvegardé sur cet appareil"),10000);
+  subs[m]=db.collection("data/users/"+uid).doc(m).onSnapshot(snap=>{
+    if(!snap.metadata.fromCache){clearTimeout(to);if(!dirty[m])setSync("Synchronisé")}
+    if(snap.metadata.hasPendingWrites||dirty[m])return;
+    if(snap.exists){
+      const d=JSON.parse(JSON.stringify(snap.data()));d.days=d.days||{};
+      const loc=(store[m]&&store[m].days)||{};let add=false;
+      for(const k in loc){if(!d.days[k]){d.days[k]=loc[k];add=true}}
+      store[m]=d;saveLS();renderAll();
+      if(add&&!snap.metadata.fromCache){dirty[m]=true;ver[m]=(ver[m]||0)+1;push(m)}
+    }
+    else if(!snap.metadata.fromCache&&store[m]&&Object.keys(store[m].days||{}).length){dirty[m]=true;ver[m]=(ver[m]||0)+1;push(m)}
+  },()=>{clearTimeout(to);setSync("Sauvegardé sur cet appareil")});
+}
+function watchAround(k){
+  const d=dateOf(k);watch(mOf(k));
+  const w=new Date(d);w.setDate(d.getDate()-6);watch(mOf(keyOf(w)));
+}
+(async()=>{
+  try{
+    if(!window.claude||!window.claude.use)return;
+    const [d,u]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+    if(!d||!u)return;
+    const id=await u.id();
+    if(!id)return;
+    db=d;uid=id;
+    watchAround(cur);watchAround(todayKey());
+  }catch(e){}
+})();
+
+/* ---------------- SKY ---------------- */
+const sky=$("#sky");
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const STARS=Array.from({length:70},()=>[rnd(),rnd()*.62,rnd()*1.3+.4,rnd()]);
+const RID=[0,1,2].map(()=>Array.from({length:15},()=>rnd()));
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const x=hex(a),y=hex(b);return "rgb("+x.map((v,i)=>Math.round(v+(y[i]-v)*t)).join(",")+")"};
+let skyP=0;
+function drawSky(){
+  const W=sky.clientWidth,H=sky.clientHeight;if(!W||!H)return;
+  const p=skyP,e=1-(1-p)*(1-p);
+  const top=mix("#0b0f45","#3b6fe0",e),mid=mix("#1c1f6e","#f0a08a",e),low=mix("#2b2570","#ffd57a",e);
+  const cx=W*.7,r=Math.min(W,H)*.1,hy=H*.68,cy=hy+r*1.4-(hy+r*1.4-H*.24)*e;
+  let pts="";for(let i=0;i<16;i++){const a=i*Math.PI/8-Math.PI/2,R=i%2?r*.7654:r;pts+=(cx+R*Math.cos(a)).toFixed(1)+","+(cy+R*Math.sin(a)).toFixed(1)+" "}
+  const stars=STARS.map(s=>'<circle cx="'+(s[0]*W).toFixed(1)+'" cy="'+(s[1]*H).toFixed(1)+'" r="'+s[2].toFixed(2)+'" fill="#fff" opacity="'+((1-e)*(.35+.65*s[3])).toFixed(2)+'"/>').join("");
+  const ridge=(arr,base,amp)=>{const n=arr.length-1,h=i=>base-amp*(i%2?arr[i]*.3:.55+arr[i]*.45);let d="M0,"+H+" L0,"+h(0).toFixed(1);for(let i=1;i<=n;i++){const x=(i/n*W+(i%2?0:(arr[i]-.5)*W/n*.6));d+=" L"+x.toFixed(1)+","+h(i).toFixed(1)}return d+" L"+W+","+H+" Z"};
+  sky.setAttribute("viewBox","0 0 "+W+" "+H);
+  sky.innerHTML='<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+top+'"/><stop offset=".62" stop-color="'+mid+'"/><stop offset="1" stop-color="'+low+'"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#ffd57a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd57a" stop-opacity="0"/></radialGradient><linearGradient id="sn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffb52e"/></linearGradient></defs>'+
+  '<rect width="'+W+'" height="'+H+'" fill="url(#g)"/>'+stars+
+  '<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*3.4)+'" fill="url(#gl)" opacity="'+(.25+.6*e).toFixed(2)+'"/>'+
+  '<polygon points="'+pts+'" fill="url(#sn)"/><circle cx="'+cx+'" cy="'+cy+'" r="'+(r*.42)+'" fill="#fff6d6"/>'+
+  '<path d="'+ridge(RID[0],H*.66,H*.16)+'" fill="'+mix("#2a2c78","#c78aa2",e)+'"/>'+
+  '<path d="'+ridge(RID[0],H*.66,H*.16)+'" fill="none" stroke="#ffe2a8" stroke-width="1.5" opacity="'+(.7*e).toFixed(2)+'"/>'+
+  '<path d="'+ridge(RID[1],H*.79,H*.14)+'" fill="'+mix("#1a1c58","#7d5b8f",e)+'"/>'+
+  '<path d="'+ridge(RID[2],H*.92,H*.12)+'" fill="'+mix("#0c0e34","#3a2b5f",e)+'"/>';
+}
+const skyObs=new ResizeObserver(drawSky);skyObs.observe(sky);
+let anim=null;
+function setSky(target){
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  cancelAnimationFrame(anim);
+  if(reduce){skyP=target;drawSky();return}
+  const from=skyP,t0=performance.now();
+  const step=t=>{const u=Math.min(1,(t-t0)/700);skyP=from+(target-from)*(1-(1-u)**3);drawSky();if(u<1)anim=requestAnimationFrame(step)};
+  anim=requestAnimationFrame(step);
+}
+
+/* ---------------- RENDER: TODAY ---------------- */
+const ALLQ=QURAN.flatMap(s=>s[1]);
+function dayIndex(k){const d=dateOf(k);return Math.floor((d-new Date(d.getFullYear(),0,1))/864e5)+d.getFullYear()*366}
+function renderToday(){
+  const d=dateOf(cur),dow=d.getDay(),r=ROUT[(dow+6)%7],c=peek(cur).c||{};
+  const isToday=cur===todayKey();
+  $("#hDay").textContent=DAYS[dow][0].toUpperCase()+DAYS[dow].slice(1)+" "+d.getDate()+" "+MONTHS[d.getMonth()];
+  $("#hVirt").textContent=(isToday?"Aujourd'hui · ":"")+"Vertu du jour : "+r.v;
+  const s=score(cur);
+  $("#hPct").textContent=Math.round(s.p*100)+" %";
+  $("#hCnt").textContent=s.done+" sur "+s.total+" objectifs";
+  setSky(s.p);
+  $("#nextD").disabled=isToday;
+  const q=ALLQ[dayIndex(cur)%ALLQ.length];
+  $("#votdT").textContent="« "+q[1]+" »";$("#votdR").textContent=q[0];
+  const pd=PRAYERS.filter(p=>c[p[0]]).length;
+  $("#prayN").textContent=pd+" sur 5";
+  $("#pray").innerHTML=PRAYERS.map(p=>'<button data-g="'+p[0]+'" aria-pressed="'+(!!c[p[0]])+'"><i></i>'+esc(p[1])+'</button>').join("");
+  let html="",last="";
+  for(const g of GOALS){
+    if(g.g!==last){html+='<div class="grp">'+esc(g.g)+'</div>';last=g.g}
+    let l=g.l,h=g.h||"";
+    if(g.id==="jeune")l=(dow===1||dow===4)?"Jeûne : Sunna du "+(dow===1?"lundi":"jeudi"):"Jeûne (facultatif aujourd'hui)";
+    html+='<button class="chk" data-g="'+g.id+'" aria-pressed="'+(!!c[g.id])+'"><span class="bx">'+CHECK+'</span><span><b>'+esc(l)+'</b>'+(h?'<span class="h">'+esc(h)+'</span>':"")+'</span></button>';
+  }
+  $("#goals").innerHTML=html;
+  const j=peek(cur).j||{};
+  for(const t of document.querySelectorAll(".jr textarea")){if(document.activeElement!==t)t.value=j[t.dataset.k]||""}
+}
+function toggle(id){
+  const dd=dayData(cur);dd.c=dd.c||{};
+  if(dd.c[id])delete dd.c[id];else dd.c[id]=1;
+  touch(cur);renderToday();renderWeek();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-g]");if(b){toggle(b.dataset.g);return}
+  const o=e.target.closest("[data-open]");if(o){openSheet(o.dataset.open);return}
+  if(e.target.closest("[data-close]")){closeSheets();return}
+  const w=e.target.closest("[data-day]");if(w){cur=w.dataset.day;watchAround(cur);location.hash="aujourdhui";renderToday();window.scrollTo(0,0)}
+});
+const jt={};
+for(const t of document.querySelectorAll(".jr textarea")){
+  t.addEventListener("input",()=>{
+    const dd=dayData(cur);dd.j=dd.j||{};dd.j[t.dataset.k]=t.value;saveLS();
+    clearTimeout(jt[t.id]);jt[t.id]=setTimeout(()=>touch(cur),600);
+  });
+}
+const shift=n=>{const d=dateOf(cur);d.setDate(d.getDate()+n);const k=keyOf(d);if(k>todayKey())return;cur=k;watchAround(cur);renderToday()};
+$("#prevD").addEventListener("click",()=>shift(-1));
+$("#nextD").addEventListener("click",()=>shift(1));
+$("#todayD").addEventListener("click",()=>{cur=todayKey();watchAround(cur);renderToday()});
+
+$("#dailyQ").innerHTML=["13:11","6:162-163","24:30","25:63","2:153","29:69","39:53","2:186","13:28"].map(r=>{const q=ALLQ.find(x=>x[0]===r);return q?'<p class="v vl">« '+esc(q[1])+' » <span class="ref">'+esc(q[0])+'</span></p>':""}).join("");
+const pp=[["51",3],["51",4],["51",12],["51",14],["34",19],["119",9]];
+const PSALL=PSALMS.flatMap(s=>s[1]);
+$("#dailyP").innerHTML=pp.map(([n,v])=>{const ps=PSALL.find(x=>x[0]===n);const t=ps&&ps[2].find(x=>x[0]===v);return t?'<p class="v vl">« '+esc(t[1])+' » <span class="ref">Ps '+n+':'+v+'</span></p>':""}).join("");
+$("#dailyB").innerHTML=["Marc 12:29-30","Matthieu 5:8","Michée 6:8","Proverbes 24:16"].map(r=>{const b=BIBLE.find(x=>x[0]===r);return b?'<p class="v vl">« '+esc(b[2])+' » <span class="ref">'+esc(b[0])+'</span></p>':""}).join("");
+
+/* ---------------- RENDER: WEEK ---------------- */
+function renderWeek(){
+  const t=dateOf(todayKey()),mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7));
+  let sd=0,st=0;
+  $("#wk").innerHTML=Array.from({length:7},(_,i)=>{
+    const d=new Date(mon);d.setDate(mon.getDate()+i);const k=keyOf(d),fut=k>todayKey();
+    const s=score(k);if(!fut){sd+=s.done;st+=s.total}
+    return '<button class="col'+(k===todayKey()?" now":"")+'" '+(fut?"disabled":'data-day="'+k+'"')+' aria-label="'+DAYS[d.getDay()]+' : '+Math.round(s.p*100)+' %"><div class="bar"><i style="height:'+(fut?0:Math.round(s.p*100))+'%"></i></div><b>'+DAYS[d.getDay()].slice(0,3)+'</b><span>'+(fut?"–":Math.round(s.p*100)+"%")+'</span></button>';
+  }).join("");
+  $("#wsum").textContent=st?("Cette semaine : "+sd+" objectifs tenus sur "+st+", soit "+Math.round(sd/st*100)+" %."):"";
+  const td=(t.getDay()+6)%7;
+  $("#days").innerHTML=ROUT.map((r,i)=>'<div class="dc'+(i===td?" now":"")+'"><div class="hd"><b>'+esc(r.d)+'</b><span>'+esc(r.v)+'</span></div><ul>'+r.p.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul><div class="v">« '+esc(r.q[1])+' » <span class="ref">'+esc(r.q[0])+'</span></div></div>').join("");
+}
+
+/* ---------------- RENDER: CORAN / PSAUMES / CITADELLE ---------------- */
+const slug=s=>norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+$("#qChips").innerHTML=QURAN.map(s=>'<button data-jump="q-'+slug(s[0])+'">'+esc(s[0])+'</button>').join("")+'<button data-jump="q-hadith">Paroles du Prophète ﷺ</button>';
+$("#qList").innerHTML=QURAN.map(s=>'<div class="sec" id="q-'+slug(s[0])+'"><h3>'+esc(s[0])+'</h3>'+s[1].map(v=>'<div class="vs"><div class="v">« '+esc(v[1])+' »</div><span class="ref">'+esc(v[0])+'</span></div>').join("")+'</div>').join("");
+$("#hList").innerHTML=HADITH.map(h=>'<div class="vs"><div class="v">« '+esc(h[0])+' »</div><span class="ref">'+esc(h[1])+'</span></div>').join("");
+$("#pChips").innerHTML=PSALMS.map(s=>'<button data-jump="p-'+slug(s[0])+'">'+esc(s[0])+'</button>').join("")+'<button data-jump="p-proph">Les prophètes et ʿÎsâ</button>';
+$("#pList").innerHTML=PSALMS.map(s=>'<div class="sec" id="p-'+slug(s[0])+'"><h3>'+esc(s[0])+'</h3>'+s[1].map(p=>'<div class="ps"><div class="t"><b>Psaume '+esc(p[0])+'</b><span>'+esc(p[1])+'</span></div>'+p[2].map(v=>'<p class="v"><sup>'+v[0]+'</sup>'+esc(v[1])+'</p>').join("")+'</div>').join("")+'</div>').join("");
+$("#bList").innerHTML=BIBLE.map(b=>'<div class="vs"><div class="who">'+esc(b[1])+'</div><div class="v">« '+esc(b[2])+' »</div><span class="ref">'+esc(b[0])+'</span></div>').join("");
+function renderDuas(){
+  const q=norm($("#dSearch").value.trim());
+  const out=DUAS.map(s=>{
+    const items=s[1].filter(d=>!q||norm(s[0]+" "+d.t+" "+d.f+" "+(d.n||"")+" "+d.s).includes(q));
+    if(!items.length)return "";
+    return '<div class="sec" id="d-'+slug(s[0])+'"><h3>'+esc(s[0])+'</h3>'+items.map(d=>'<div class="du"><p class="tr">'+esc(d.t)+'</p><p class="fr">'+esc(d.f)+'</p><div class="meta"><b>'+esc(d.s)+'</b>'+(d.x?'<em>'+esc(d.x)+'</em>':"")+'</div>'+(d.n?'<div class="n">'+esc(d.n)+'</div>':"")+'</div>').join("")+'</div>';
+  }).join("");
+  $("#dList").innerHTML=out||'<div class="empty">Aucune invocation ne correspond. Essaie un autre mot.</div>';
+}
+$("#dChips").innerHTML=DUAS.map(s=>'<button data-jump="d-'+slug(s[0])+'">'+esc(s[0])+'</button>').join("");
+$("#dSearch").addEventListener("input",renderDuas);
+document.addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(!j)return;const el=document.getElementById(j.dataset.jump);if(el)el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})});
+
+/* ---------------- SHEETS + TIMER ---------------- */
+let lastFocus=null;
+function openSheet(n){lastFocus=document.activeElement;const s=$("#sheet-"+n);s.classList.add("on");document.body.style.overflow="hidden";s.querySelector(".x").focus()}
+function closeSheets(){for(const s of document.querySelectorAll(".sheet"))s.classList.remove("on");document.body.style.overflow="";if(lastFocus)lastFocus.focus()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheets()});
+let tmEnd=0,tmInt=null;
+const DH=["Subḥân Allâh","Al-ḥamdu lillâh","Allâhu akbar","Lâ ilâha illa-llâh","Astaghfiru-llâh","Ḥasbiya-llâh"];
+function tick(){
+  const left=Math.max(0,tmEnd-Date.now()),s=Math.ceil(left/1000);
+  $("#tm").textContent=pad(Math.floor(s/60))+":"+pad(s%60);
+  $("#tmMsg").textContent=DH[Math.floor((900-s)/60)%DH.length];
+  if(left<=0){clearInterval(tmInt);tmInt=null;$("#tmMsg").textContent="La vague est passée. Tu as tenu. Al-ḥamdu lillâh.";$("#tmBtn").textContent="Relancer"}
+}
+$("#tmBtn").addEventListener("click",()=>{tmEnd=Date.now()+900000;clearInterval(tmInt);tmInt=setInterval(tick,1000);tick();$("#tmBtn").textContent="Recommencer"});
+
+/* ---------------- ROUTING ---------------- */
+const TABS=["aujourdhui","semaine","coran","psaumes","citadelle"];
+function route(){
+  const h=location.hash.slice(1),t=TABS.includes(h)?h:"aujourdhui";
+  for(const id of TABS)document.getElementById(id).classList.toggle("on",id===t);
+  for(const a of document.querySelectorAll(".tabs a"))a.toggleAttribute("aria-current",a.dataset.tab===t),a.dataset.tab===t?a.setAttribute("aria-current","page"):0;
+  if(t==="aujourdhui")drawSky();
+}
+addEventListener("hashchange",()=>{route();window.scrollTo(0,0)});
+
+/* ---------------- BACKUP + OFFLINE ---------------- */
+$("#bkCopy").addEventListener("click",async()=>{
+  const txt=JSON.stringify(store);
+  try{await navigator.clipboard.writeText(txt);$("#bkMsg").textContent="Sauvegarde copiée. Colle-la dans tes notes."}
+  catch(e){$("#bkIn").value=txt;$("#bkIn").select();$("#bkMsg").textContent="Copie automatique refusée : le texte est sélectionné ci-dessus, copie-le toi-même."}
+});
+$("#bkLoad").addEventListener("click",()=>{
+  try{
+    const d=JSON.parse($("#bkIn").value);
+    if(!d||typeof d!=="object"||Array.isArray(d))throw 0;
+    for(const m in d){if(!/^m-\d{4}-\d{2}$/.test(m)||!d[m]||typeof d[m].days!=="object")throw 0}
+    for(const m in d){store[m]=store[m]||{days:{}};Object.assign(store[m].days,d[m].days)}
+    saveLS();renderAll();$("#bkIn").value="";$("#bkMsg").textContent="Sauvegarde restaurée.";
+  }catch(e){$("#bkMsg").textContent="Ce texte n'est pas une sauvegarde Nour valide."}
+});
+if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+
+function renderAll(){renderToday();renderWeek()}
+renderAll();renderDuas();route();
+setInterval(()=>{const t=todayKey();if(t!==renderAll.k){if(renderAll.k&&cur===renderAll.k){cur=t;watchAround(cur)}renderAll.k=t;renderAll()}},60000);
+renderAll.k=todayKey();
+}
+</script>
+</body>
+</html>
